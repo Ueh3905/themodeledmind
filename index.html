@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Modeled Mind</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #faf9f7;
+      --ink: #1a1916;
+      --muted: #8a8680;
+      --accent: #c8502a;
+      --border: #e4e1db;
+      --max: 660px;
+    }
+
+    html { font-size: 17px; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Lora', Georgia, serif;
+      line-height: 1.75;
+      min-height: 100vh;
+      padding: 0 1.5rem;
+    }
+
+    .wrap { max-width: var(--max); margin: 0 auto; }
+
+    header {
+      padding: 4rem 0 2.5rem;
+      border-bottom: 1px solid var(--border);
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .site-name {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      display: inline-block;
+      margin-bottom: 1.25rem;
+      cursor: pointer;
+    }
+
+    h1 {
+      font-size: 2.1rem;
+      font-weight: 500;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      margin-bottom: 0.85rem;
+    }
+
+    .tagline {
+      font-size: 0.95rem;
+      color: var(--muted);
+      font-style: italic;
+      max-width: 500px;
+      line-height: 1.65;
+    }
+
+    nav {
+      padding: 1.25rem 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      animation: fadeUp 0.6s 0.08s ease both;
+    }
+
+    .nav-links a {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      margin-right: 1.75rem;
+      transition: color 0.15s;
+      cursor: pointer;
+    }
+
+    .nav-links a:hover, .nav-links a.active { color: var(--ink); }
+
+    .nav-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+
+    #post-list { animation: fadeUp 0.6s 0.16s ease both; }
+
+    .posts { padding: 2.5rem 0; }
+
+    .section-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 2rem;
+    }
+
+    .post-item {
+      display: grid;
+      grid-template-columns: 80px 1fr;
+      gap: 0 1.75rem;
+      padding: 1.6rem 0;
+      border-bottom: 1px solid var(--border);
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .post-item:first-of-type { border-top: 1px solid var(--border); }
+    .post-item:hover { opacity: 0.6; }
+
+    .post-date {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--muted);
+      padding-top: 0.35rem;
+      white-space: nowrap;
+    }
+
+    .post-title {
+      font-size: 1.05rem;
+      font-weight: 500;
+      margin-bottom: 0.35rem;
+      line-height: 1.4;
+    }
+
+    .post-excerpt {
+      font-size: 0.875rem;
+      color: var(--muted);
+      font-style: italic;
+      line-height: 1.65;
+      margin-bottom: 0.5rem;
+    }
+
+    .post-tags { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; }
+
+    .tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .draft-badge {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.1rem 0.4rem;
+      border-radius: 2px;
+    }
+
+    #post-full {
+      display: none;
+      padding: 3rem 0 4rem;
+      animation: fadeUp 0.45s ease both;
+    }
+
+    .back-btn {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-bottom: 3rem;
+      transition: color 0.15s;
+    }
+
+    .back-btn:hover { color: var(--ink); }
+
+    .post-full-meta {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+      display: flex;
+      gap: 1.25rem;
+    }
+
+    #post-full h2 {
+      font-size: 1.75rem;
+      font-weight: 500;
+      line-height: 1.22;
+      letter-spacing: -0.025em;
+      margin-bottom: 0.6rem;
+    }
+
+    .post-full-lede {
+      font-size: 1.05rem;
+      color: var(--muted);
+      font-style: italic;
+      margin-bottom: 2.5rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+      line-height: 1.7;
+    }
+
+    .post-body p { margin-bottom: 1.5rem; font-size: 1rem; }
+
+    .post-body h3 {
+      font-size: 1rem;
+      font-weight: 500;
+      margin: 2rem 0 0.75rem;
+      letter-spacing: -0.01em;
+    }
+
+    .post-body em { color: var(--muted); }
+
+    .post-body code {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.82rem;
+      background: var(--border);
+      padding: 0.15rem 0.4rem;
+      border-radius: 3px;
+    }
+
+    #about-view {
+      display: none;
+      padding: 3rem 0 4rem;
+      animation: fadeUp 0.45s ease both;
+    }
+
+    #about-view h2 {
+      font-size: 1.5rem;
+      font-weight: 500;
+      margin-bottom: 1.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    #about-view p {
+      font-size: 1rem;
+      margin-bottom: 1.4rem;
+      max-width: 520px;
+    }
+
+    #about-view em { color: var(--muted); }
+
+    footer {
+      padding: 2rem 0 3.5rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    footer span {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+
+    footer a {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--muted);
+      text-decoration: none;
+      letter-spacing: 0.05em;
+      transition: color 0.15s;
+    }
+
+    footer a:hover { color: var(--accent); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 480px) {
+      html { font-size: 16px; }
+      h1 { font-size: 1.65rem; }
+      .post-item { grid-template-columns: 1fr; gap: 0.2rem; }
+      .post-date { padding-top: 0; }
+      nav { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+      footer { flex-direction: column; gap: 0.6rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="site-name" onclick="showList()">The Modeled Mind</div>
+    <h1>Can a mind be<br>fully understood?</h1>
+    <p class="tagline">Notes from a CS student learning computational neuroscience — the math, the models, and the bigger questions they raise.</p>
+  </header>
+
+  <nav>
+    <div class="nav-links">
+      <a id="nav-writing" class="active" onclick="showList()">Writing</a>
+      <a id="nav-about" onclick="showAbout()">About</a>
+      <a href="https://github.com" target="_blank">GitHub ↗</a>
+    </div>
+    <span class="nav-tag">Est. April 2026</span>
+  </nav>
+
+  <div id="post-list">
+    <div class="posts">
+      <p class="section-label">All writing</p>
+
+      <div class="post-item" onclick="showPost(0)">
+        <span class="post-date">Apr 2026</span>
+        <div>
+          <div class="post-title">I'm a freshman who wants to understand the brain. Here's where I'm starting.</div>
+          <div class="post-excerpt">Not a neuroscientist. Not even close. But I built a neuron simulator last semester and now I can't stop thinking about what it actually means.</div>
+          <div class="post-tags">
+            <span class="tag">intro</span>
+            <span class="tag">neuroscience</span>
+            <span class="tag">personal</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="post-item" onclick="showPost(1)">
+        <span class="post-date">Coming</span>
+        <div>
+          <div class="post-title">What the Hodgkin-Huxley model taught me about differential equations</div>
+          <div class="post-excerpt">The same math I was struggling through in class was secretly describing how neurons fire. Nobody told me that.</div>
+          <div class="post-tags">
+            <span class="tag">math</span>
+            <span class="tag">modeling</span>
+            <span class="draft-badge">draft</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="post-item" onclick="showPost(2)">
+        <span class="post-date">Coming</span>
+        <div>
+          <div class="post-title">Is consciousness just a really complicated differential equation?</div>
+          <div class="post-excerpt">A question I can't answer but can't stop thinking about. What would it even mean if it were?</div>
+          <div class="post-tags">
+            <span class="tag">philosophy</span>
+            <span class="tag">consciousness</span>
+            <span class="draft-badge">draft</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="post-full">
+    <button class="back-btn" onclick="showList()">← All writing</button>
+    <div class="post-full-meta">
+      <span id="pf-date"></span>
+      <span id="pf-tags"></span>
+    </div>
+    <h2 id="pf-title"></h2>
+    <p class="post-full-lede" id="pf-lede"></p>
+    <div class="post-body" id="pf-body"></div>
+  </div>
+
+  <div id="about-view">
+    <button class="back-btn" onclick="showList()">← Writing</button>
+    <h2>About this blog</h2>
+    <p>My name is Joseph. I'm a Computer Engineering student at Texas A&M, and I'm interested in one question above everything else: <em>how does the brain compute?</em></p>
+    <p>I'm not a neuroscientist. I'm learning as I go — through coursework, simulators I build at 2am, papers I half-understand, and a lot of sitting with confusion. This blog is where I write through that process honestly.</p>
+    <p>The name comes from a tension I find fascinating. In computational neuroscience, we build <em>models</em> of the mind — mathematical abstractions that capture how neurons behave. But can a model ever fully capture what it's like to <em>be</em> a mind? I don't know. I'm trying to find out.</p>
+    <p>I write about neuroscience, math, machine learning, and philosophy of mind. If any of that sounds interesting, stick around.</p>
+  </div>
+
+  <footer>
+    <span>The Modeled Mind · Est. 2026</span>
+    <a href="mailto:hello@themodeledmind.com">hello@themodeledmind.com</a>
+  </footer>
+
+</div>
+
+<script>
+  const posts = [
+    {
+      date: "April 2, 2026",
+      tags: "intro · neuroscience · personal",
+      title: "I'm a freshman who wants to understand the brain. Here's where I'm starting.",
+      lede: "Not a neuroscientist. Not even close. But I built a neuron simulator last semester and now I can't stop thinking about what it actually means.",
+      body: `
+        <p>Last semester I built a Hodgkin-Huxley neuron simulator in JavaScript. If you don't know what that is — it's a mathematical model from 1952 that describes how neurons generate electrical signals. Two physiologists, Alan Hodgkin and Andrew Huxley, stuck electrodes into a squid giant axon and worked out the equations that govern how neurons fire. They won the Nobel Prize for it.</p>
+        <p>I built it because I was curious. Not for a class. Not for a project. Just because I kept reading about computational neuroscience and wanted to see if I could make something that behaved like a real neuron.</p>
+        <p>When I got it working — when I saw the action potential spike on screen, that sharp rise and fall that looks exactly like every neuroscience textbook diagram — something shifted. This wasn't just a pretty graph. Those equations were describing something that happens inside every one of the 86 billion neurons in my brain, right now, as I write this sentence.</p>
+        <p>That's the thing I can't stop thinking about. <em>The math is real.</em> It's not an approximation or a metaphor. It's the actual mechanism.</p>
+        <h3>So what am I doing here?</h3>
+        <p>I'm a freshman in Computer Engineering. I know Python and C++. I'm taking differential equations and linear algebra. I have no neuroscience background whatsoever.</p>
+        <p>But I want to understand how the brain works. Not vaguely — I mean really understand it, at the level of equations and code and mechanism. And I want to understand what that implies about bigger questions: consciousness, identity, what it means to think.</p>
+        <p>This blog is me learning in public. I'll write about what I'm reading, what I'm building, where I'm confused, and what starts to click. I'll try to explain things clearly because explaining something is how I figure out whether I actually understand it.</p>
+        <p>I don't know where this goes. But I'm starting here.</p>
+      `
+    },
+    {
+      date: "Coming soon",
+      tags: "math · modeling",
+      title: "What the Hodgkin-Huxley model taught me about differential equations",
+      lede: "The same math I was struggling through in class was secretly describing how neurons fire. Nobody told me that.",
+      body: `<p><em>This post is coming soon.</em></p>`
+    },
+    {
+      date: "Coming soon",
+      tags: "philosophy · consciousness",
+      title: "Is consciousness just a really complicated differential equation?",
+      lede: "A question I can't answer but can't stop thinking about. What would it even mean if it were?",
+      body: `<p><em>This post is coming soon.</em></p>`
+    }
+  ];
+
+  function showList() {
+    document.getElementById('post-list').style.display = 'block';
+    document.getElementById('post-full').style.display = 'none';
+    document.getElementById('about-view').style.display = 'none';
+    document.getElementById('nav-writing').classList.add('active');
+    document.getElementById('nav-about').classList.remove('active');
+  }
+
+  function showPost(i) {
+    const p = posts[i];
+    document.getElementById('pf-date').textContent = p.date;
+    document.getElementById('pf-tags').textContent = p.tags;
+    document.getElementById('pf-title').textContent = p.title;
+    document.getElementById('pf-lede').textContent = p.lede;
+    document.getElementById('pf-body').innerHTML = p.body;
+    document.getElementById('post-list').style.display = 'none';
+    document.getElementById('post-full').style.display = 'block';
+    document.getElementById('about-view').style.display = 'none';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function showAbout() {
+    document.getElementById('post-list').style.display = 'none';
+    document.getElementById('post-full').style.display = 'none';
+    document.getElementById('about-view').style.display = 'block';
+    document.getElementById('nav-about').classList.add('active');
+    document.getElementById('nav-writing').classList.remove('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
